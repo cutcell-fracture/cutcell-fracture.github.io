@@ -22,16 +22,39 @@
       });
     });
   }
-  const photos = find('pore-gallery');
-  if (photos) {
-    document.querySelector('.pore-photos').addEventListener('click', () => photos.showModal());
+  // A photo overlay must not pass arrow keys to the slide navigator.
+  document.querySelectorAll('#pore-gallery, #ar-photo-view').forEach(photos => {
     photos.addEventListener('keydown', event => event.stopPropagation());
     photos.addEventListener('click', event => {
       if (event.target !== photos) return;
       const box = photos.getBoundingClientRect();
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) photos.close();
     });
-  }
+  });
+  document.querySelector('.pore-photos')?.addEventListener('click', () => find('pore-gallery').showModal());
+  const viewer = find('ar-photo-view');
+  document.querySelectorAll('.ar-photo').forEach(button => {
+    button.addEventListener('click', () => {
+      const caption = button.nextElementSibling;
+      const reference = caption.querySelector('a').cloneNode(true);
+      const image = button.firstElementChild.cloneNode(true);
+      image.removeAttribute('loading');
+      viewer.querySelector('h3').textContent = caption.querySelector('strong').textContent;
+      viewer.querySelector('.ar-photo-full').replaceChildren(image);
+      viewer.querySelector('p').textContent = image.getAttribute('alt') || image.getAttribute('aria-label');
+      const footer = viewer.querySelector('footer');
+      footer.replaceChildren(reference, ' · ' + reference.title);
+      if (reference.dataset.license) {
+        const licence = document.createElement('a');
+        licence.href = 'https://creativecommons.org/licenses/by/4.0/';
+        licence.target = '_blank';
+        licence.rel = 'noopener';
+        licence.textContent = reference.dataset.license;
+        footer.append(' · ',licence);
+      }
+      viewer.showModal();
+    });
+  });
   // The small experimental film loops independently of the simulation tabs.
   const film = document.querySelector('.lab-film');
   if (film) {
