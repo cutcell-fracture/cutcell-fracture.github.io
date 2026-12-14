@@ -115,30 +115,64 @@ body.hub { --mh: max(300px, calc(100vh - var(--bar) - 11.5rem)); }
 .tp-who sup { margin-left: .14em; }
 .tp-aff { margin: .3rem 0 0; font-size: .92rem; line-height: 1.5; color: var(--muted); }
 .tp-aff sup { margin-right: .22em; }
-.tp-abs { max-width: 68rem; margin: 1.15rem auto 0; text-align: justify; hyphens: auto; font-size: 1.02rem; line-height: 1.55;
+.tp-abs { margin: 0; text-align: justify; hyphens: auto; font-size: 1.02rem; line-height: 1.55;
   color: var(--body); }
 .tp-abs b { color: var(--ink); font-weight: 650; }
-.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.05rem; }
-.tile { display: block; text-decoration: none; color: inherit; }
-/* The picture of a tile is a card twice as wide as high. The whole main panel of a video fits into it (.crop has
-   the shape of that panel); the still lies under the video, which is cut to the same region and shown once it plays. */
-.tile .pic { display: grid; place-items: center; aspect-ratio: 2 / 1; overflow: hidden; border: 1px solid var(--line); border-radius: 8px;
-  background: #fff; transition: border-color .15s, box-shadow .15s; }
-.tile:hover .pic { border-color: #b9c6d8; box-shadow: 0 6px 22px rgba(0, 50, 98, .09); }
-.tile .crop { position: relative; display: block; overflow: hidden; aspect-ratio: var(--w) / var(--h);
-  width: min(100%, calc(50% * var(--w) / var(--h))); }
-.tile .crop img { display: block; width: 100%; height: 100%; }
-.tile .crop video { position: absolute; max-width: none; left: calc(-100% * var(--x) / var(--w)); top: calc(-100% * var(--y) / var(--h));
+/* A full-width abstract, then the adaptive grid and three pairs of examples. The still and the playing
+   video share the same crop so the panel does not move when playback starts. */
+.cv-advs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.05rem; }
+.cv-main { grid-column: 1 / -1; width: min(100%, 38rem); justify-self: center; }
+.cover h2.cv-title { margin: 0 0 .5rem; font-size: 1.2rem; line-height: 1.25; text-align: center; letter-spacing: -.01em; }
+.cv-title span { color: var(--run); white-space: nowrap; }
+.cv-box { display: flex; flex-direction: column; gap: .6rem; min-width: 0; padding: .85rem .95rem .95rem;
+  border: 1px solid #899bb1; border-radius: 8px; background: #fff; }
+.cover h2.cv-head { margin: 0 0 .1rem; text-align: center; font-size: 1.1rem; line-height: 1.25; letter-spacing: 0; font-weight: 650;
+  color: var(--ink); }
+.cv-head span { color: var(--run); }
+.cv-clip { --car: 2; display: block; border-radius: 6px; text-decoration: none; color: inherit; }
+.cv-clip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cv-clip .pic { display: grid; place-items: center; aspect-ratio: var(--car); overflow: hidden; border-radius: 6px; background: #fff;
+  transition: box-shadow .15s; }
+.cv-clip:hover .pic { box-shadow: 0 0 0 1px #b9c6d8, 0 6px 22px rgba(0, 50, 98, .09); }
+.cv-clip .crop { position: relative; display: block; overflow: hidden; aspect-ratio: var(--w) / var(--h);
+  width: min(100%, calc(100% * var(--w) / var(--h) / var(--car))); }
+.cv-clip .crop img { display: block; width: 100%; height: 100%; }
+.cv-clip .crop video { position: absolute; max-width: none; left: calc(-100% * var(--x) / var(--w)); top: calc(-100% * var(--y) / var(--h));
   width: calc(100% * var(--vw) / var(--w)); height: calc(100% * var(--vh) / var(--h)); opacity: 0; transition: opacity .3s; }
-.tile .crop video.on { opacity: 1; }
-.tile b { display: block; margin-top: .6rem; font-size: .96rem; font-weight: 650; }
-.tile span { display: block; font-size: .84rem; color: var(--muted); line-height: 1.4; }
-.tile .n { display: inline; font-size: .74rem; font-weight: 650; color: var(--run); margin-right: .45em; font-variant-numeric: tabular-nums; }
+.cv-clip .crop video.on { opacity: 1; }
+/* the name of a video, small in its upper left corner; the third frame: the designs on the shared grid, and a sketch */
+.cv-tag { position: absolute; left: .3rem; top: .3rem; z-index: 1; padding: .05rem .36rem; border-radius: 3px;
+  background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07); font-size: .64rem; line-height: 1.35;
+  font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none; }
+.cv-nn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cv-flip, .cv-flip img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cv-flip img { object-fit: contain; visibility: hidden; }
+.cv-flip img.is-on { visibility: visible; }
+/* Use the full width of the cover independently of the split layout of the other scenes.
+   --stack is the combined height of a pair of pictures. Each pair needs --stack / --k of width,
+   leaving the rest of the row to the adaptive grid. The three pairs together use about
+   2.77 times the stack height. Reserve another 1.35 for the video at the left. */
+@media (min-width: 1181px) and (min-height: 700px) {
+  .scene.cover { height: calc(100vh - var(--bar)); padding: clamp(10px, 1.6vh, 24px) 0; }
+  .cover > .wrap { max-width: max(2000px, 166vh); padding-inline: min(2.1vw, 48px); height: 100%;
+    grid-template-rows: auto auto minmax(0, 1fr); gap: clamp(12px, 1.9vh, 28px); }
+  .cover h1 { margin-bottom: .5rem; }
+  .tp-aff { margin-top: .15rem; font-size: .86rem; line-height: 1.45; }
+  .cover .tp-abs { font-size: clamp(1rem, min(1.36vw, 2.35vh), 1.23rem); line-height: 1.42; }
+  .cv-advs { container: cvrow / size; display: flex; justify-content: center; align-items: center; gap: 1rem;
+    --stack: min(100cqh - 3.05rem - 2px, (100cqw - 6rem - 6px) / 4.12); }
+  /* In wide, shallow windows leave 2rem above the 2:1 video for its title and gap. */
+  .cv-main { flex: 1; min-width: 0; max-width: calc(2 * (100cqh - 2rem)); }
+  .cv-box { flex: none; min-width: min-content; gap: .4rem; padding: .45rem .5rem; }
+  .cover h2.cv-head { margin: 0; font-size: min(1.08rem, 1.16vw); white-space: nowrap; }
+  .cv-box .pic { display: block; aspect-ratio: auto; }
+  .cv-box .crop { margin: 0 auto; width: calc(var(--stack) / var(--k)); }
+}
 
 /* the problem: COMSOL's fitted mesh. Left the plate; a frame follows the pointer over it. Right the framed part, drawn
    from the mesh itself at --k CSS pixels per mm (Site.lens puts the canvas into .lens-live). The picture under the
    canvas shows the first position at the same scale: it is --zw mm wide, so it is laid out --zw * --k pixels wide. */
-.lens { margin: 0; width: 100%; height: calc(var(--mh) - 2.4rem); display: flex; gap: 14px; }
+.lens { margin: 0; width: 100%; height: min(calc(100vh - var(--bar) - 5rem), 40vw, 610px); display: flex; gap: 14px; }
 .lens-map, .lens-view { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .lens-map { flex: none; height: 100%; aspect-ratio: 760 / 1380; touch-action: none; }
 .lens-map img { display: block; width: 100%; height: 100%; user-select: none; }
@@ -152,19 +186,27 @@ body.hub { --mh: max(300px, calc(100vh - var(--bar) - 11.5rem)); }
 .lens-live canvas { position: absolute; left: 0; top: 0; display: block; }
 .lens-tip, .lens-note, .lens-scale { position: absolute; font-size: .74rem; line-height: 1.3; color: var(--body); pointer-events: none;
   background: rgba(255, 255, 255, .9); border-radius: 4px; padding: 2px 7px; }
-.lens-tip { left: 7px; right: 7px; bottom: 7px; text-align: center; color: var(--run); font-weight: 600; opacity: 0; transition: opacity .3s; }
+.lens-tip { left: 7px; right: 7px; bottom: 7px; text-align: center; color: var(--run); font-size: .85rem;
+  font-weight: 600; opacity: 0; transition: opacity .3s; }
 .lens.is-live:not(.is-used) .lens-tip { opacity: 1; }
-.lens-note { left: 8px; top: 8px; }
+.lens-note { left: 8px; top: 8px; font-size: .86rem; font-weight: 600; }
 .lens-scale { left: 8px; bottom: 8px; padding-top: 4px; }
 .lens-scale i { display: block; width: calc(var(--k) * 1px); height: 2px; background: var(--ink); margin-bottom: 2px; }
 .show figcaption { margin-top: 8px; font-size: .86rem; color: var(--muted); }
 .show figcaption b { color: var(--ink); font-weight: 600; }
-.hard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 2.4rem; margin-top: 1.7rem; padding-top: 1.05rem;
-  border-top: 1px solid var(--line); }
-.hard h3 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .35rem; font-size: 1rem; line-height: 1.3; font-weight: 650; color: var(--ink); }
-.hard h3 b { flex: none; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%;
-  border: 1.5px solid var(--ink); font-size: .76rem; }      /* open circles: the questions; the next scene's are filled */
-.hard p { margin: 0; font-size: .93rem; color: var(--muted); }
+/* Four challenges of body-fitted meshes. */
+#problem .say h2 span { white-space: nowrap; }
+#problem .say > p { font-size: clamp(1rem, 4.72cqw, 1em); line-height: 1.45; text-wrap: balance; margin-bottom: 1.15em; }
+.hard { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.05em; }
+.hard li { position: relative; padding-left: 1.65em; }
+.hard h3 { margin: 0 0 .16em; font-size: 1.18em; line-height: 1.23; }
+.hard h3 span { position: absolute; left: 0; color: var(--run); }
+.hard p { margin: 0; font-size: clamp(1rem, 4.32cqw, 1em); line-height: 1.35; text-wrap: balance; }
+@media (min-width: 981px) {
+  .scene#problem { padding: 2.5vh 0; }
+  #problem .split { --say: min(34vw, 29.2rem); --gap: clamp(1rem, 2.4vw, 2.5rem); }
+  #problem .say { font-size: min(1.84vw, clamp(1.22rem, 2.95vh, 1.33rem)); }
+}
 
 /* ---------- the method: cut cell, phase field, the two together ---------- */
 /* the plate on a grid of 2 mm squares, and six of its cut cells enlarged (computed: build/method_cutcell.py); on the
@@ -259,7 +301,8 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
   color: var(--muted); }
 .pf-band figcaption b { color: var(--ink); font-weight: 600; }
 .pf-scale { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
-.pf-scale i { width: 4.4rem; height: .55rem; border: 1px solid #b9bdc3;
+.pf-scale i { width: 4.4rem; height: .55rem; }
+.pf-scale i, .pfa-scale { border: 1px solid #b9bdc3;
   background: linear-gradient(90deg, #ffffff, #fde3cf 15%, #f6a47c 45%, #d8432f 75%, #7a0c1c); }
 
 /* cut cell: the chart of the Stage 1 summary. The boxes of the kinds of cells carry the colours of the plate in the
@@ -333,19 +376,46 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 .prior span::after { content: " →"; color: var(--faint); }
 
 /* ---------- the overview's scenes on cut cell, phase field and the two together: the core idea, like a slide ---------- */
-/* statements with a lead-in, in the text column */
-.pts { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
-.pts li { padding-left: .85rem; border-left: 2px solid var(--line); color: var(--body); }
-.pts b { color: var(--ink); font-weight: 650; }
+/* Fit the method and problem headings to their columns. Cap the size when the layout stacks. */
+.scene:is(#cutcell, #phase, #problem) .say { container-type: inline-size; }
+.scene:is(#cutcell, #phase, #problem) .say h2 { margin-bottom: .55rem; color: #000; line-height: 1.1; font-weight: 700; }
+.scene#cutcell .say h2 { font-size: min(13.35cqw, 3.15rem); }
+.scene#phase .say h2 { font-size: min(10.9cqw, 3.15rem); }
+.scene#problem .say h2 { font-size: min(10.9cqw, 3.25rem); }
+@media (min-width: 981px) {
+  .scene:is(#cutcell, #phase, #problem) > .wrap { max-width: min(1720px, 196vh); padding-inline: min(2.5vw, 48px); }
+}
 /* ---------- the cut cell in motion (overview): a body that follows the pointer over a fixed grid; drawn by cutcell-demo.js ---------- */
-.ccd { --cn: #C43C39; --cd: #005F9E; --ci: #1C2329; --cnt: #F3D8D7; --cdt: #CCDFEC; --cf: #F1E3B6;
-  margin: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto;
-  grid-template-areas: "stage side" "key key"; gap: 0 1.1rem; }
-.ccd-stage { grid-area: stage; position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+/* The classification and both diagrams share the same node, fill and boundary colours. */
+.scene#cutcell { --cn: #C43C39; --cd: #005F9E; --ci: #1C2329; --cnt: #F3D8D7; --cdt: #CCDFEC; --cf: #F1E3B6; }
+.say .ccd-definition { line-height: 1.4; text-wrap: balance; }
+.ccd-definition b { color: var(--ink); font-weight: 650; }
+.ccd-classify, .ccd-classify ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.ccd-classify { gap: .9em; }
+.ccd-classify h3 { margin: 0 0 .35em; font-size: 1em; line-height: 1.3; font-weight: 650; }
+.ccd-classify h3 span { color: var(--run); }
+.ccd-classify ul { gap: .24em; font-size: .96em; line-height: 1.42; color: var(--body); }
+.ccd-classify ul li { display: flex; align-items: center; }
+.ccd-classify b { color: var(--ink); font-weight: 650; }
+.ccd-classify .ccd-nodes { display: flex; gap: 1.2rem; }
+.ccd-classify i { flex: none; display: grid; place-items: center; width: 2em; margin-right: .35em; }
+.ccd-classify i::before { content: ""; box-sizing: border-box; width: 1em; height: 1em;
+  border: 1px solid #7F8B97; border-radius: 2px; background: #fff; }
+.ccd-classify .k-in::before, .ccd-classify .k-ex::before { border: .1em solid var(--ci); width: .68em; height: .68em; border-radius: 50%; }
+.ccd-classify .k-in::before { background: var(--ci); }
+.ccd-classify .k-full::before { background: var(--cf); border-color: #C7B57F; }
+.ccd-classify .k-cut::before { border-color: transparent;
+  background: linear-gradient(90deg, var(--cnt) 50%, var(--cdt) 50%) padding-box,
+              linear-gradient(90deg, var(--cn) 50%, var(--cd) 50%) border-box; }
+.ccd-classify .k-n::before { background: var(--cnt); border-color: var(--cn); }
+.ccd-classify .k-d::before { background: var(--cdt); border-color: var(--cd); }
+.ccd-classify .k-n + span b { color: var(--cn); }
+.ccd-classify .k-d + span b { color: var(--cd); }
+.ccd { margin: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(22rem, 1fr); gap: 1rem; }
+.ccd-stage { display: grid; align-content: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
 .ccd-main { display: block; width: 100%; height: auto; cursor: move; touch-action: pan-y; }
-.ccd-tip { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); margin: 0; padding: .1rem .7rem; border-radius: 99px;
-  background: rgba(255, 255, 255, .88); white-space: nowrap; font-size: .78rem; font-weight: 600; color: var(--run); pointer-events: none;
-  transition: opacity .3s; }
+.ccd-tip { margin: 0 0 .45rem; text-align: center; font-size: .85rem; line-height: 1.35; font-weight: 600;
+  color: var(--run); pointer-events: none; transition: opacity .3s; }
 .ccd.is-used .ccd-tip { opacity: 0; }
 /* cells, grid and boundary */
 .ccd-full { fill: var(--cf); }
@@ -372,36 +442,43 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 .ccd-td { fill: var(--cd); }
 .ccd-tagt { font: 700 10.5px/1 "Segoe UI", system-ui, sans-serif; fill: #fff; text-anchor: middle; }
 /* the two cells looked at more closely */
-.ccd-side { grid-area: side; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .7rem; min-width: 0; }
-.ccd-card { display: grid; grid-template-columns: 42% minmax(0, 1fr); gap: 0 .5rem; align-items: center; min-width: 0;
-  padding: .4rem .65rem .4rem .3rem; border: 1px solid var(--line); border-left: 3px solid var(--cn); border-radius: 8px; }
-.ccd-d { border-left-color: var(--cd); }
-.ccd-zoom { display: block; width: 100%; height: auto; }
-.ccd-card .ccd-pic p { margin: 0; text-align: center; font-size: .74rem; line-height: 1.3; color: var(--muted); }
-.ccd-text { min-width: 0; }
-.ccd-card h3 { margin: 0 0 .3rem; font-size: .9rem; line-height: 1.25; font-weight: 650; }
-.ccd-card h3 b { display: inline-block; width: 1.25em; height: 1.25em; margin-right: .4em; border-radius: 50%; background: var(--cn); color: #fff;
-  font-size: .78em; line-height: 1.25em; text-align: center; vertical-align: .08em; }
-.ccd-d h3 b { background: var(--cd); }
-.ccd-card h3 span { display: block; font-size: .8rem; font-weight: 400; color: var(--muted); }
-.ccd-card p { margin: .3rem 0 0; font-size: .78rem; line-height: 1.36; color: var(--body); }
+.ccd-side { display: grid; grid-template-rows: repeat(2, 1fr); gap: .7rem; min-width: 0; container-type: inline-size; }
+.ccd-card { --boundary: var(--cn); display: grid; grid-template-columns: 47% minmax(0, 1fr); gap: .36em .62em;
+  align-items: center; align-content: center; min-width: 0; padding: .52em .64em; font-size: min(3.25cqw, 1rem);
+  border: 1px solid var(--line); border-left: 3px solid var(--boundary); border-radius: 8px; }
+.ccd-d { --boundary: var(--cd); }
+.ccd-card header { grid-column: 1 / -1; display: flex; align-items: center; gap: 1em; }
+.ccd-card h3 { margin: 0; font-size: 1.22em; line-height: 1.25; font-weight: 650; white-space: nowrap; }
+.ccd-card h3 b { display: inline-block; width: 1.32em; margin-right: .38em; border-radius: 50%; background: var(--boundary); color: #fff;
+  font-size: .8em; line-height: 1.32; text-align: center; vertical-align: .08em; }
+.ccd-card p { margin: 0; font-size: 1em; line-height: 1.36; color: var(--body); }
+.ccd-card header p { font-size: 1.04em; font-weight: 600; color: var(--boundary); white-space: nowrap; }
+.ccd-pic { display: grid; justify-items: center; grid-template-columns: minmax(0, 1fr); }
+.ccd-zoom { display: block; width: 108%; height: auto; }
+.ccd-pic p { text-align: center; font-size: .98em; line-height: 1.3; color: var(--muted); white-space: nowrap; }
+.ccd-n .ccd-pic p { font-size: .92em; letter-spacing: -.015em; }
+.ccd-text { min-width: 0; text-align: center; }
+.ccd-text .ccd-equation { font-size: 1em; font-weight: 600; color: var(--muted); }
 .ccd-card p b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
-.ccd-card math { font-size: .88rem; }
-.ccd-card math[display="block"] { margin: .3rem 0; text-align: left; }
-.ccd-mat { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .3rem; }
+.ccd-card math { font-size: 1.14em; }
+.ccd-card math[display="block"] { margin: .55em 0; font-size: 1.19em; }
+.ccd-d .ccd-text > p:first-child { font-size: 1.06em; }
+.ccd-d math[display="block"] { margin: .66em 0; font-size: 1.45em; }
+.ccd-bar { background: linear-gradient(currentColor 0 max(1px, .065em), transparent max(1px, .065em)); }
+.ccd-mat { display: flex; justify-content: center; align-items: center; gap: .2em; }
 .ccd-kb { position: relative; padding: .12rem .42rem; }
 .ccd-kb::before, .ccd-kb::after { content: ""; position: absolute; top: 0; bottom: 0; width: .28rem; border: 1.2px solid var(--ink); }
 .ccd-kb::before { left: 0; border-right: 0; }
 .ccd-kb::after { right: 0; border-left: 0; }
-.ccd-k { border-collapse: collapse; font-size: .72rem; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--ink); }
-.ccd-k td { padding: 0 .2rem; text-align: right; white-space: nowrap; }
-.ccd-card p.ccd-w { margin-top: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ccd-w span { margin-left: .45em; font-size: .76rem; font-weight: 650; color: var(--cd); }
+.ccd-k { border-collapse: collapse; font-size: .925em; line-height: 1.42; font-variant-numeric: tabular-nums; color: var(--ink); }
+.ccd-k td { padding: 0 .14em; text-align: right; white-space: nowrap; }
+.ccd-w { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ccd-w span { margin-left: .36em; font-weight: 650; color: var(--cd); }
 .ccd-out { fill: #fff; }
 .ccd-sq { fill: none; stroke: #7F8B97; stroke-width: 1; }
-.ccd-t { font: 12px/1 "Segoe UI", system-ui, sans-serif; text-anchor: middle; fill: var(--ci); }
-.ccd-sub { font-size: 8.5px; }
-.ccd-num { font: 11px/1 "Segoe UI", system-ui, sans-serif; text-anchor: middle; fill: var(--muted); }
+.ccd-t { font: 12.5px/1 "Segoe UI", system-ui, sans-serif; text-anchor: middle; fill: var(--ci); }
+.ccd-sub { font-size: 9px; }
+.ccd-num { font: 500 12px/1 "Segoe UI", system-ui, sans-serif; text-anchor: middle; fill: var(--muted); }
 .ccd-zoom .ccd-bn, .ccd-zoom .ccd-bd { stroke-width: 3.2; }
 .ccd-zoom .ccd-tri { stroke-width: 1.6; stroke-dasharray: 5 3.4; }
 .ccd-zoom .ccd-qx { stroke-width: 1.5; }
@@ -409,51 +486,59 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 .ccd-zoom .ccd-ray.is-on { stroke-width: 2.3; stroke-dasharray: none; }
 .ccd-zoom .ccd-nc.is-on { stroke-width: 3; }
 .ccd.is-non .ccd-n .ccd-text, .ccd.is-nod .ccd-d .ccd-text { visibility: hidden; }
-/* what the colours and marks mean: one line under the picture and the two cells, from edge to edge */
-.ccd > figcaption { grid-area: key; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .15rem .6rem;
-  margin-top: .55rem; font-size: .78rem; color: var(--muted); }
-.ccd-key { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
-.ccd-key i { flex: none; width: .82rem; height: .82rem; border-radius: 2px; background: var(--cf); }
-.ccd-key .k-n { background: var(--cnt); box-shadow: inset 0 2px 0 var(--cn); }
-.ccd-key .k-d { background: var(--cdt); box-shadow: inset 0 2px 0 var(--cd); }
-.ccd-key .k-in, .ccd-key .k-ex { width: .6rem; height: .6rem; border-radius: 50%; background: var(--ci); }
-.ccd-key .k-ex { background: #fff; box-shadow: inset 0 0 0 1.4px var(--ci); }
-.ccd-key .k-pr { width: 1.05rem; height: 2px; border-radius: 0; background: var(--cd); position: relative; }
-.ccd-key .k-pr::after { content: ""; position: absolute; right: -2px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--cd); }
-.ccd-key .k-q { width: .62rem; height: .62rem; border-radius: 0;
-  background: linear-gradient(45deg, transparent 42%, var(--ci) 42%, var(--ci) 58%, transparent 58%),
-              linear-gradient(-45deg, transparent 42%, var(--ci) 42%, var(--ci) 58%, transparent 58%); }
-/* the two statements of the text column wear the colours of the two parts of the boundary */
-.ccd-pts .n { border-left-color: #C43C39; }
-.ccd-pts .d { border-left-color: #005F9E; }
-@media (max-width: 1400px) {
-  .ccd-card { padding-right: .5rem; }
-  .ccd-card math { font-size: .8rem; }
-  .ccd-k { font-size: .68rem; }
-  .ccd-k td { padding: 0 .15rem; }
-  .ccd-w span { margin-left: .32em; font-size: .72rem; }
-}
 /* our group's three earlier papers across the foot of the scene, a line each: year and journal, title, authors. The type
    is set from the width of the strip (cqw): as large as lets the longest line through without a break. In each title
    the method and the equation it solves are picked out: the method is what this work keeps, the equation what it changes. */
-.prior3 { --eq: #B45309; grid-column: 1 / -1; margin-top: .85rem; padding-top: .55rem; border-top: 1px solid var(--line); container-type: inline-size; }
-.prior3 .lbl { margin: 0 0 .2rem; font-size: .76rem; }
+.prior3 { color: #000; grid-column: 1 / -1; margin-top: .85rem; padding-top: .55rem; border-top: 1px solid var(--line); container-type: inline-size; }
+.prior3 .lbl { margin: 0 0 .2rem; font-size: .76rem; color: inherit; }
 .prior3 ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: max-content max-content minmax(0, 1fr);
   gap: .12em 1.3em; font-size: clamp(1rem, 1.47cqw, 1.3rem); }      /* the longest line is 66.2 times the size of the type */
 .prior3 li, .prior3 a { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
-.prior3 a { align-items: baseline; color: var(--muted); text-decoration: none; line-height: 1.3; }
-.prior3 b { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.prior3 cite { font-style: normal; font-weight: 400; color: var(--ink); }
-.prior3 em { font-style: normal; font-weight: 700; color: var(--eq); }
+.prior3 a { align-items: baseline; color: inherit; text-decoration: none; line-height: 1.3; }
+.prior3 b { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.prior3 cite { font-style: normal; font-weight: 400; }
+.prior3 em { font-style: normal; font-weight: 700; }
 .prior3 a > span { font-size: .74em; }
-.prior3 a > span::after { content: " →"; color: var(--faint); }
+.prior3 a > span::after { content: " →"; }
 .prior3 a:hover cite { text-decoration: underline; }
 @container (max-width: 68rem) {         /* too narrow for one line: the authors go under the title */
   .prior3 ul { grid-template-columns: max-content minmax(0, 1fr); row-gap: .35em; }
   .prior3 a > span { grid-column: 2; font-size: .8em; }
 }
-/* the fullest scene: it keeps the smaller margins of a low window at every height */
-@media (min-width: 981px) { .scene#cutcell { padding: 1.3rem 0; } }      /* .scene: the method page has a part with this id */
+@media (min-width: 981px) {
+  .scene#cutcell { padding: .75rem 0; }
+  .scene#cutcell > .wrap { grid-template-columns: clamp(16rem, 22.6vw, 20.2rem) minmax(0, 1fr); column-gap: 1.8vw; }
+  .ccd-zoom { width: min(108%, 29.5vh); }
+  .scene#cutcell .say { font-size: min(1.18rem, 2.67vh); }
+  /* Keep the definition on two lines and the classification headings on one. */
+  .say .ccd-definition { font-size: min(1em, 5.6cqw); }
+  .ccd-classify h3 { font-size: min(1em, 5.85cqw); }
+  .ccd-classify ul { font-size: min(.96em, 6.15cqw); }
+  .scene#cutcell .say .btn { font-size: .88em; }
+}
+@media (min-width: 981px) and (max-height: 780px) {
+  .ccd-classify { gap: .7em; }
+  .ccd-classify ul { gap: .14em; }
+  .scene#cutcell .go { margin-top: .8rem !important; }
+}
+/* Phase-field method. Keep wrapped explanations aligned with their keywords. */
+@media (min-width: 981px) {
+  .scene#phase > .wrap { --say: min(37.6vw, 28.5rem); column-gap: min(2.6vw, 3.2rem); }
+  .scene#phase .say { font-size: min(1.63vw, clamp(1.12rem, 2.7vh, 1.22rem)); }
+  .scene#phase .say .btn { font-size: .88em; }
+}
+.say .pfa-intro { line-height: 1.4; margin-bottom: 1.45em; text-wrap: balance; }
+.pfa-points { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.1em, 2.8vh, 1.6em); color: var(--body); line-height: 1.5; }
+.pfa-points li { display: grid; grid-template-columns: 2.2em max-content minmax(0, 1fr); gap: .45em;
+  align-items: start; text-wrap: balance; }
+.pfa-points b { font-weight: 650; color: var(--ink); white-space: nowrap; }
+.pfa-num { color: var(--run); font-weight: 650; }
+.pfa-points svg, .pfa-scale { justify-self: center; width: 1.9em; }
+.pfa-scale { height: .65em; margin-top: .425em; }
+.pfa-points svg { height: 1.5em; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+  stroke-linejoin: round; fill: none; color: var(--run); }
+.pfa-points .pfa-branch { color: var(--red); }
+.say .pfa-refs { margin: 1.65em 0 0; color: var(--muted); font-size: .84em; line-height: 1.45; text-wrap: balance; }
 /* phase field: the damage field of a stored run, drawn load step by load step (assets/phase-demo.js): the picture, under
    it the damage along the dashed line and the two energies, then the bar. The figure's classes: is-wait while the files
    load (the room is kept), is-live once the field is drawn; without either, or with is-plain, the still picture stays */
@@ -462,8 +547,6 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 .pfa-still { display: block; width: 100%; height: auto; }
 .pfa.is-wait .pfa-pic, .pfa.is-live .pfa-pic { height: calc(var(--mh) - 12.6rem); min-height: 190px; }
 .pfa.is-wait .pfa-still, .pfa.is-live .pfa-still { display: none; }
-.pfa-moving, .pfa.is-wait .pfa-fixed, .pfa.is-live .pfa-fixed { display: none; }      /* a caption for the still picture, one for the moving one */
-.pfa.is-wait .pfa-moving, .pfa.is-live .pfa-moving { display: inline; }
 .pfa.is-live .pfa-pic { cursor: crosshair; }
 .pfa-live { position: absolute; inset: 0; }
 .pfa-live canvas { position: absolute; left: 0; top: 0; display: block; }
@@ -479,7 +562,7 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 .pfa-cut::before, .pfa-cut::after { content: ""; position: absolute; left: -6px; width: 10px; border-top: 2px solid var(--ink); }
 .pfa-cut::before { top: 0; }
 .pfa-cut::after { bottom: 0; }
-.pfa-tip { left: 0; right: 12.5rem; top: 9px; text-align: center; font-size: .74rem; line-height: 1.3; font-weight: 600; color: var(--run);
+.pfa-tip { left: 0; right: 0; top: 9px; text-align: center; font-size: .85rem; line-height: 1.3; font-weight: 600; color: var(--run);
   text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; transition: opacity .3s; }
 .pfa.is-used .pfa-tip { opacity: 0; }
 .pfa-row { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 0 1.6rem; margin-top: .65rem; }
@@ -505,6 +588,11 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 .pfa-bar { display: none; }
 .pfa.is-wait .pfa-bar { display: block; visibility: hidden; height: 30px; margin-top: 8px; }
 .pfa .vtime { min-width: 13.5em; }
+@media (min-width: 981px) and (max-width: 1120px) {
+  .pfa-tip { right: 4rem; }
+  .pfa-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); column-gap: 1rem; }
+  .pfa-plot > p { font-size: .78rem; column-gap: .55rem; }
+}
 /* our method (the overview), one slide: the heading says what the method is; under it three columns, one for each
    difficulty of the scene before and under its number (there an open circle, here a filled one): the answer, a
    computed picture of it, and what it makes possible. The pictures are as wide as their columns and no higher than
@@ -527,8 +615,6 @@ math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; 
 .ans > figcaption b { color: var(--ink); font-weight: 600; }
 .ans > figcaption .btn { flex: none; }
 @media (min-width: 981px) { .scene#together { padding: 1.3rem 0; } }
-/* the problem: its three difficulties under the picture have a heading each, so the picture is a little lower */
-@media (min-width: 721px) { #problem .lens { height: calc(var(--mh) - 4.2rem); } }      /* on a phone the two pictures are stacked, at their own height */
 
 /* three computed pictures of one place (the overview's scene "Our method" and the page of the method) */
 .tg { margin: 0; width: 100%; display: grid; gap: .95rem; }
@@ -809,10 +895,7 @@ h1.ptitle { font-size: 1.6rem; margin-bottom: 6px; }
 .mld-bar { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .9rem; margin-top: .55rem; font-size: .86rem; color: var(--muted); }
 .mld-at { min-width: 11.5em; font-variant-numeric: tabular-nums; }
 .mld-at b { color: var(--ink); font-weight: 600; }
-.mld-dots { display: flex; gap: 7px; }
-.mld-dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 1px solid var(--faint); background: #fff; cursor: pointer; }
-.mld-dots button.is-on { background: var(--ink); border-color: var(--ink); }
-.mld-dots button:hover { border-color: var(--ink); }
+.mld-position { flex: 1; min-width: 48px; margin: 0; accent-color: var(--run); cursor: pointer; }
 .ml-more { font-size: .95rem; margin-top: 1.1rem !important; }
 #learning .nums.pair { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 #learning .nums b { font-size: 1.8rem; white-space: nowrap; }
@@ -898,17 +981,17 @@ footer p { margin: 0 0 6px; }
   :root { --pad: 28px; --say: 18.5rem; --gap: 2.2rem; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pair" "controls" "side"; }
   .pair { max-width: 640px; }
-  .tiles { gap: .8rem; }
-  .hard { gap: 0 1.6rem; }
+  .cv-advs { gap: .8rem; }
   .ans-row { gap: 0 1.6rem; }
   .ans img + p { font-size: .88rem; }
 }
-@media (min-width: 721px) and (max-width: 1180px) { #problem .lens { height: calc(var(--mh) - 7rem); } }      /* the three difficulties take more lines in narrower columns */
 @media (max-width: 980px) {
   .charts { grid-template-columns: minmax(0, 1fr); }
   .two { grid-template-columns: minmax(0, 1fr); }
   .cover h1 { white-space: normal; text-wrap: balance; }
   .tp-abs { text-align: left; }
+  /* The adaptive grid and all three frames in one column. */
+  .cv-advs { grid-template-columns: minmax(0, 1fr); width: min(100%, 38rem); justify-self: center; gap: 1rem; }
   .ans { max-width: 36rem; }
   .ans img { max-height: none; }
   .ans-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 1.5rem 0; }
@@ -925,17 +1008,17 @@ footer p { margin: 0 0 6px; }
   .tg-steps > .tg-step { padding: 0; }
   .scene { min-height: 0; padding: 2.6rem 0; }
   .scene h2 { font-size: 1.6rem; }
-  .hard, .cols3, .pw.three, .pw.four, .adv { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .ccd { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "stage" "key" "side"; gap: .8rem 0; }
-  .ccd > figcaption { justify-content: flex-start; column-gap: 1rem; }
-  .ccd-side { grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols3, .pw.three, .pw.four, .adv { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ccd { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .ccd-side { container-type: normal; grid-template-rows: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ccd-card { font-size: 1.45vw; }
   .paper { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
   .paper .st-text { margin-top: 0; }
   .secbar .keys { display: none; }
 }
 @media (max-width: 720px) {
   .ccd-side { grid-template-columns: minmax(0, 1fr); }      /* the two enlarged cells one above the other */
-  .ccd-card { grid-template-columns: min(42%, 11rem) minmax(0, 1fr); }
+  .ccd-card { font-size: min(2.9vw, 1rem); }
   :root { --pad: 16px; }
   .row, .duo { flex-direction: column; }
   .scene .duo > .vid, .fit .duo > .vid, .fit .row > .vid { flex: none; width: 100%; }
@@ -945,7 +1028,7 @@ footer p { margin: 0 0 6px; }
   h1, .cover h1 { font-size: 1.8rem; }
   h1.ptitle { font-size: 1.4rem; }
   .pw { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cv-box { padding: .75rem .8rem .8rem; }
   .lens { flex-direction: column; height: auto; }
   .lens-map { height: auto; width: min(100%, 230px); align-self: center; }
   .lens-view { flex: none; height: 240px; }

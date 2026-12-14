@@ -394,11 +394,11 @@
     /* the part of a cut cell that lies inside the body, its curved side followed in n steps */
     function body(c, st, n) { return between(c.poly, c.n[0], c.n[1], c.n[2], c.A, c.B, inside(c, st, n).slice(1, n)); }
     function corners(c, st, strong) {
-      var out = '', at = [[-11, 15], [11, 15], [11, -8], [-11, -8]];
+      var out = '';
       for (var k = 0; k < 4; k++) {
-        var x = ZM + (k === 1 || k === 2 ? ZS : 0), y = ZM + (k >= 2 ? 0 : ZS), ext = c.v[k] < 0;
+        var right = k === 1 || k === 2, x = ZM + (right ? ZS : 0), y = ZM + (k >= 2 ? 0 : ZS), ext = c.v[k] < 0;
         out += '<circle class="' + (!ext ? 'ccd-ni' : st.cons[c.ids[k]] ? 'ccd-nc' : 'ccd-ne') + (k === strong ? ' is-on' : '') +
-          '" cx="' + x + '" cy="' + y + '" r="4.6"/><text class="ccd-num" x="' + (x + at[k][0]) + '" y="' + (y + at[k][1]) + '">' + (k + 1) + '</text>';
+          '" cx="' + x + '" cy="' + y + '" r="4.6"/><text class="ccd-num" x="' + (x + (right ? 12 : -12)) + '" y="' + (y + 4) + '">' + (k + 1) + '</text>';
       }
       return out;
     }

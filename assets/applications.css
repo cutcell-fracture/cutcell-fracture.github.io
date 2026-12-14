@@ -1,0 +1,122 @@
+/* Application pages share the overview's palette, media and player controls.
+   The main comparison precedes the setup notes so the first view fits a laptop. */
+.application { --gap: clamp(1.65rem, 3.4vw, 3.15rem); --say: 35%; }
+.application .top { padding-block: clamp(1rem, 2.9vh, 2.1rem) 0; }
+.application h1 { color: #000; font-weight: 700; font-size: clamp(2rem, 3.2vw, 2.9rem);
+  line-height: 1.13; margin-bottom: .24em; text-wrap: balance; }
+.app-lead { color: var(--body); font-size: clamp(1.04rem, 1.5vw, 1.2rem);
+  line-height: 1.42; margin: 0; text-wrap: pretty; }
+.application :is(h2,h3) { color: #080b10; line-height: 1.22; letter-spacing: -.012em;
+  margin: 0 0 .5em; font-weight: 650; text-wrap: balance; }
+.application h2 { font-size: clamp(1.38rem, 2.05vw, 1.72rem); }
+.application h3 { font-size: 1.13rem; }
+.application main section { padding: 0; scroll-margin-top: calc(var(--bar) + 1rem); }
+.application main p { color: var(--body); margin: 0; line-height: 1.52; text-wrap: pretty; }
+.application main p + p { margin-top: .65em; }
+.application main p a { text-underline-offset: .16em; }
+.application .app-hero { --mh: max(17rem, calc(100vh - var(--bar) - 14.5rem));
+  margin-top: clamp(.95rem, 2.3vh, 1.45rem); }
+.application main > .app-section { margin-top: clamp(1.65rem, 3.1vw, 2.8rem);
+  padding-top: clamp(1.4rem, 2.8vw, 2.45rem); border-top: 1px solid #cdd4de; }
+.application .fit .row { margin-inline: auto; }
+.application .app-hero > .row { --mh: max(17rem, calc(100vh - var(--bar) - 15.4rem)); }
+.application .app-value { white-space: nowrap; }
+.application .row + .row { margin-top: 1.85rem; }
+.application .vid figcaption { margin-top: .45rem; color: #3e4856;
+  font-size: .96rem; line-height: 1.45; text-wrap: pretty; }
+.application .vid figcaption b { color: #14171c; }
+.application main .split .say { min-width: 0; }
+.application main .say p { font-size: 1rem; }
+.application main .say h3 { margin-top: 1.25em; }
+.application .app-notes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  column-gap: var(--gap); row-gap: 1.4rem; }
+.application .app-notes.three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.application .app-notes h2 { font-size: 1.27rem; }
+.application main .app-intro { max-width: 66rem; margin-bottom: 1.2rem; }
+.application .app-result { color: var(--run); font-size: 1.24em; font-weight: 650; }
+.application .app-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums;
+  margin: 1.15rem 0; color: #282f38; line-height: 1.4; font-size: .97rem; }
+.application .app-table :is(td,th) { padding: .48em .38em; text-align: right; border-bottom: 1px solid #d9dee6; }
+.application .app-table th { font-weight: 600; }
+.application .app-table th:first-child { padding-left: 0; text-align: left; }
+.application .app-table thead th { color: var(--run); border-bottom-color: #8fa6c6; }
+.application .app-table td { white-space: nowrap; }
+.application main details { margin-top: 1.1rem; font-size: .95rem; }
+.application main summary { cursor: pointer; color: var(--run); font-weight: 600; }
+.application main details[open] summary { margin-bottom: .5em; }
+.application main .app-record { max-width: 70rem; }
+.application .app-hero .show > .vid { margin-inline:auto; }
+.application a:focus-visible, .application summary:focus-visible { outline: 2px solid var(--run); outline-offset: 3px; }
+@media (min-width: 981px) {
+  .application .app-hero .split { grid-template-columns: minmax(0,1fr) minmax(0,min(64%,calc(var(--mh) * var(--ar)))); }
+  .application .app-hero .split .say { max-width: 39rem; justify-self: end; }
+  .application .split.rev { grid-template-columns: minmax(0,min(52%,calc(var(--mh) * var(--ar)))) minmax(0,1fr); }
+  .application .app-plate .split.rev { grid-template-columns: minmax(0,min(43%,calc(var(--mh) * .762))) minmax(0,1fr); }
+  .application .split.rev .say { max-width: 43rem; }
+}
+@media (max-width: 980px) {
+  .application .vbar { gap: 7px; }
+  .application .vrange { min-width: 0; }
+  .application .vtime { min-width: 0; font-size: .8rem; }
+  .application .app-notes.three { grid-template-columns: minmax(0,1fr); gap: 1.2rem; }
+  .application .app-hero .show { order: -1; }
+  .application .split.rev .say { max-width: none; }
+}
+@media (max-width: 900px) {
+  .application .row.app-triple { flex-direction: column; }
+  .application .row.app-triple > .vid { flex: none; width: min(100%,34rem); margin-inline: auto; }
+}
+@media (max-width: 720px) {
+  .application .app-notes { grid-template-columns: minmax(0,1fr); gap: 1.2rem; }
+  .application .app-table { font-size: clamp(.8rem,3.7vw,.97rem); }
+  .application .next-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .application .next-row .btn { justify-content: center; }
+  .application .next-row .dark { grid-column: 1/-1; grid-row: 1; }
+  .application .next-row span:empty { display: none; }
+  .application .next-row:has(span:empty) .btn:first-child { grid-column: 1/-1; }
+}
+
+/* Preliminary studies and links to the evidence behind the overview. */
+.app-progress { margin:0 0 .36em; color:var(--run); font-size:.83rem; letter-spacing:.075em; text-transform:uppercase; font-weight:650; }
+.application:has(.app-progress) .app-hero { --mh:max(17rem,calc(100vh - var(--bar) - 16.5rem)); }
+.application:has(.app-progress) .app-hero > .row { --mh:max(17rem,calc(100vh - var(--bar) - 17.4rem)); }
+.application .design-evidence { margin-top:2rem; }
+.pair-estimates { margin:1.4rem 0; }
+.pair-estimates > div { display:grid; grid-template-columns:8.3em minmax(0,1fr) 4.6em; gap:.64em; align-items:center; margin:.68em 0; }
+.pair-estimates i { display:block; width:var(--value); height:.88em; background:#8396b3; border-radius:2px; }
+.pair-estimates div+div i { background:var(--run); }
+.pair-estimates b { white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
+.pair-estimates div+div b { color:var(--run); }
+.check-table { margin:1.24em 0 1.03em; }
+.check-table > div { display:grid; grid-template-columns:23fr 40fr 31fr; gap:3%; align-items:center;
+  padding:.91em .4em; border-bottom:1px solid #cbd4df; }
+.check-table > .check-head { padding-block:.36em; font-weight:650; color:#394c65; border-bottom:2px solid #8899ac; }
+.check-table h3 { font-size:1.13em; line-height:1.15; margin:0; }
+.check-table strong { display:block; font-size:1.36em; font-weight:650; color:var(--run); line-height:1.2; font-variant-numeric:tabular-nums; }
+.check-table strong span { font-size:.8em; font-weight:500; margin:0 .2em; }
+.application .check-table p { margin:.25em 0 0; font-size:.95em; line-height:1.32; text-wrap:pretty; color:var(--body); }
+.application .check-table h3 { margin-bottom:0; }
+.rule-history { border-top:1px solid #cbd4df; margin:1.2rem 0; }
+.rule-history > div { display:grid; grid-template-columns:1.05fr 1.8fr 1fr 1fr; align-items:center;
+  gap:2vw; padding:1.12em .35em; border-bottom:1px solid #cbd4df; }
+.rule-history .rule-labels { font-weight:650; color:#344962; border-bottom:2px solid #8899ac; padding-block:.55em; }
+.rule-history b { color:var(--run); font-size:1.24em; font-weight:650; }
+.rule-history small { display:block; color:#47586b; line-height:1.35; font-size:.91rem; font-weight:400; margin-top:.17em; }
+.application .rule-history h3,.application .rule-history p { margin:0; }
+@media (max-width:980px) {
+  .rule-history .rule-labels { display:none; }
+  .rule-history > div { grid-template-columns:1fr 1fr; gap:.8rem; }
+  .rule-history h3,.rule-history p:first-of-type { grid-column:1/-1; }
+  .rule-history p:nth-of-type(2):before,.rule-history p:nth-of-type(3):before { display:block; font-size:.88rem; font-weight:600; color:#364d66; }
+  .rule-history p:nth-of-type(2):before { content:"Force curve"; }
+  .rule-history p:nth-of-type(3):before { content:"Mean unknowns"; }
+}
+@media (max-width:720px) {
+  .check-table > .check-head { display:none; }
+  .check-table > div { grid-template-columns:1fr; gap:.74em; }
+  .check-table > div > :last-child p { padding-left:.7em; border-left:2px solid var(--run); }
+  .application .design-evidence { margin-top:1.35rem; }
+  .pair-estimates { font-size:clamp(.8rem,3.55vw,1rem); }
+  .pair-estimates > div { gap:.38em; }
+  .application main .rule-history p { font-size:.94rem; }
+}

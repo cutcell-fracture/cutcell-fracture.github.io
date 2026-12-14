@@ -5,11 +5,6 @@
   var NS = 'http://www.w3.org/2000/svg';
   var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // The sealed pages originally lived one directory below the author's personal site.
-  document.querySelectorAll('a[href^="../"]').forEach(function (link) {
-    if (link.textContent.trim() === 'Fengxian Su') link.href = 'https://fengxian-su.github.io/';
-  });
-
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -470,12 +465,13 @@
       if (on !== shown && on >= 0) {
         var row = links[on].parentElement, rr = row.getBoundingClientRect(), lr = links[on].getBoundingClientRect();
         if (lr.left < rr.left + 8 || lr.right > rr.right - 8) {
-          row.scrollTo({ left: Math.max(0, row.scrollLeft + lr.left - rr.left - 24), behavior: shown < 0 ? 'auto' : 'smooth' });
+          row.scrollTo({ left: Math.max(0, row.scrollLeft + lr.left - rr.left - 24), behavior: 'instant' });
         }
       }
       shown = on;
     }
     var shown = -1;
+    window.addEventListener('resize', function () { shown = -1; update(); });
     window.addEventListener('scroll', update, { passive: true });
     update();
   }
@@ -546,14 +542,14 @@
     selector.hidden = false;
   }
 
-  /* ------------------------------------------------------------------ the small pictures under the title
-     Each tile holds a still and, over it, a video cut to the same region (the styles do the cutting). The videos
-     play in a loop while the row is on the screen and stop when it has left; a video is shown once it runs, so the
-     still stays where videos may not start by themselves, and where the reader asked for less motion nothing is
-     loaded. data-from: the loop starts that many seconds into the video (a long quiet beginning is left out). */
+  /* ------------------------------------------------------------------ the videos of the cover
+     Each card (.cv-clip) holds a still and, over it, a video cut to the same region (the styles do the cutting). A
+     video plays in a loop, muted, while a quarter of its card or more is on the screen, and stops when it has left;
+     it is shown once it runs, so the still stays where videos may not start by themselves, and where the reader asked
+     for less motion nothing is loaded. data-from: the loop starts that many seconds into the video (a long quiet
+     beginning is left out). */
   function clips() {
-    var row = document.querySelector('.tiles');
-    var vids = row ? Array.prototype.slice.call(row.querySelectorAll('video')) : [];
+    var vids = Array.prototype.slice.call(document.querySelectorAll('.cv-clip video'));
     if (!vids.length || reduced) return vids;
     function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     vids.forEach(function (v) {
@@ -567,24 +563,78 @@
         if (!v.paused && !v.seeking && v.currentTime >= from) v.classList.add('on');
       });
     });
-    function run(on) {
-      vids.forEach(function (v) {
-        if (on) { if (v.preload === 'none') v.preload = 'auto'; play(v); } else if (!v.paused) v.pause();
-      });
+    function run(v, on) {
+      if (on) { if (v.preload === 'none') v.preload = 'auto'; play(v); } else if (!v.paused) v.pause();
     }
     if (window.IntersectionObserver) {
-      new IntersectionObserver(function (entries) { run(entries[entries.length - 1].isIntersecting); },
-        { threshold: 0.25 }).observe(row);
-    } else run(true);
+      // the card is watched, not the video: the video is the whole movie, mostly outside the card
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { run(en.target.clipVideo, en.intersectionRatio >= 0.25); });
+      }, { threshold: [0, 0.25] });
+      vids.forEach(function (v) { var card = v.closest('.pic') || v.parentNode; card.clipVideo = v; io.observe(card); });
+    } else vids.forEach(function (v) { run(v, true); });
     return vids;
   }
 
+  /* ------------------------------------------------------------------ the moving hole of the cover
+     The cut-cell grids of the design optimization scene's eleven designs, shown one after the other, up and back, while a
+     quarter of the picture or more is on the screen; the other pictures are loaded when it comes near. Where less
+     motion is asked for, the picture of the middle design stays. */
+  function flips() {
+    return Array.prototype.map.call(document.querySelectorAll('.cv-flip'), function (box) {
+      var heights = box.dataset.heights.split(' ').map(Number), first = box.querySelector('img');
+      var at = heights.indexOf(48), dir = 1, timer = null, loaded = false;
+      if (at < 0) at = 0;
+      function tag(v) { return v.toFixed(1).replace('.', '_'); }
+      function load() {
+        if (loaded) return;
+        loaded = true;
+        box.innerHTML = '';
+        heights.forEach(function (v, i) {
+          var img = i === at ? first : h('img', '', null);
+          if (i !== at) {
+            img.src = box.dataset.stem + tag(v) + '.webp'; img.alt = first.alt.replace('48 mm', v.toFixed(1) + ' mm'); img.decoding = 'async';
+          }
+          img.className = i === at ? 'is-on' : '';
+          box.appendChild(img);
+        });
+      }
+      function show(i) {
+        at = i;
+        Array.prototype.forEach.call(box.children, function (img, k) { img.className = k === i ? 'is-on' : ''; });
+      }
+      function step() {
+        if (at + dir < 0 || at + dir >= heights.length) dir = -dir;
+        show(at + dir);
+      }
+      function run(on) {
+        if (on && !timer) timer = setInterval(step, 900);
+        if (!on && timer) { clearInterval(timer); timer = null; }
+      }
+      if (!reduced && window.IntersectionObserver) {
+        var near = new IntersectionObserver(function (entries) {
+          if (entries[entries.length - 1].isIntersecting) { load(); near.disconnect(); }
+        }, { rootMargin: '300px 0px' });
+        near.observe(box);
+        new IntersectionObserver(function (entries) {
+          var e = entries[entries.length - 1];
+          if (e.intersectionRatio >= 0.25) load();
+          run(e.intersectionRatio >= 0.25);
+        }, { threshold: [0, 0.25] }).observe(box);
+      }
+      return { show: show, at: function () { return heights[at]; } };
+    });
+  }
+
   /* ------------------------------------------------------------------ the overview page as slides
-     Arrow right and arrow left go to the next and the previous scene, as do PageDown, PageUp and the space bar
-     (not while a bar is being used, and not with Alt, which is the browser's own back and forward).
+     Arrow right and arrow left go to the next and the previous stop, as do PageDown, PageUp and the space bar
+     (not while a bar is being used, and not with Alt, which is the browser's own back and forward). A stop is the top
+     of a scene; a scene marked data-steps (the cover) that is taller than the window has more stops: one window
+     further down at a time (less a tenth, so that a little of what was seen stays), and last the place where its foot
+     meets the foot of the window.
      Scrolling with the wheel or the touchpad is left alone except at its end: a scroll that stops a little short of
-     a scene, or that came from another scene and ran a little past this one, is finished on the scene, so that it
-     is seen whole. A scroll that has only just left a scene is not taken back: one notch of the wheel must move
+     a stop, or that came from another one and ran a little past this one, is finished on the stop, so that the scene
+     is seen whole. A scroll that has only just left a stop is not taken back: one notch of the wheel must move
      the page. (CSS scroll snapping was tried first; in Chromium it takes that single notch back.) */
   function keys() {
     var scenes = Array.prototype.slice.call(document.querySelectorAll('section.scene'));
@@ -592,9 +642,30 @@
     var bar = document.querySelector('.secbar');
     function room() { return window.innerHeight - (bar ? bar.offsetHeight : 0); }      // the height a scene fills
     function top(sc) { return sc.offsetTop - (bar ? bar.offsetHeight : 0); }
-    function at(y) {                                                                     // the scene the page rests on, or -1
-      for (var i = 0; i < scenes.length; i++) if (Math.abs(top(scenes[i]) - y) < 2) return i;
-      return -1;
+    /* the stops from the top of the page down: y, the scene i, k = 0 at its top and 1, 2 ... below it, foot for the
+       last one of a scene with data-steps, tall for the top of a scene taller than the window */
+    function stops() {
+      var R = room(), out = [];
+      scenes.forEach(function (sc, i) {
+        var T = top(sc), H = sc.offsetHeight, tall = H > R + 2;
+        out.push({ y: T, i: i, k: 0, tall: tall, foot: false });
+        if (!tall || !sc.hasAttribute('data-steps')) return;
+        var end = T + H - R, k = 1;
+        for (var y = T + 0.9 * R; y < end - 0.15 * R; y += 0.9 * R) out.push({ y: Math.round(y), i: i, k: k++, tall: false, foot: false });
+        out.push({ y: end, i: i, k: k, tall: false, foot: true });
+      });
+      return out;
+    }
+    function at(y) {                                                                     // the stop the page rests on, or null
+      var s = stops();
+      for (var n = 0; n < s.length; n++) if (Math.abs(s[n].y - y) < 2) return s[n];
+      return null;
+    }
+    function place(st) {      // where a stop is now: after a change of size its scene may have more or fewer stops
+      var s = stops().filter(function (x) { return x.i === st.i; });
+      if (st.foot) return s[s.length - 1].y;
+      for (var n = 0; n < s.length; n++) if (s[n].k === st.k) return s[n].y;
+      return s[0].y;
     }
     // a slider dragged with the mouse gives the keys back, so that the arrows turn the page again; reached with Tab it keeps them
     document.addEventListener('pointerup', function () {
@@ -603,8 +674,8 @@
         if (a && a.tagName === 'INPUT' && a.type === 'range') a.blur();
       }, 0);
     });
-    var aim = -1, aimAt = 0;      // the scene the last key asked for, and when
-    var rest = window.scrollY, held = at(rest);      // where the last scroll ended, and the scene resting there (or -1)
+    var aim = -1, aimAt = 0;      // the stop the last key asked for (its place in the list), and when
+    var rest = window.scrollY, held = at(rest);      // where the last scroll ended, and the stop it rests on (or null)
     var busy = Date.now() + 1000, sizing = false;    // no finishing while a key's own scroll runs, nor while the window changes size
     window.addEventListener('keydown', function (e) {
       var t = e.target, tag = t && t.tagName, space = e.key === ' ' || e.key === 'Spacebar';
@@ -614,15 +685,15 @@
       if (e.altKey || e.ctrlKey || e.metaKey || (e.shiftKey && !space) || document.fullscreenElement) return;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
       if (space && (tag === 'BUTTON' || tag === 'A' || tag === 'VIDEO' || tag === 'SUMMARY')) return;      // the space bar presses what has the focus
-      var y = window.scrollY, cur = 0, to, now = Date.now();
-      scenes.forEach(function (sc, i) { if (top(sc) <= y + 8) cur = i; });
+      var s = stops(), y = window.scrollY, cur = 0, to, now = Date.now();
+      s.forEach(function (st, n) { if (st.y <= y + 8) cur = n; });
       if (aim >= 0 && now - aimAt < 700) to = aim + (fwd ? 1 : -1);      // pressed again while the page is still scrolling
       else if (fwd) to = cur + 1;
-      else to = y > top(scenes[cur]) + 8 ? cur : cur - 1;
-      to = Math.max(0, Math.min(scenes.length - 1, to));
+      else to = y > s[cur].y + 8 ? cur : cur - 1;
+      to = Math.max(0, Math.min(s.length - 1, to));
       aim = to; aimAt = now; busy = now + 900;
       e.preventDefault();
-      window.scrollTo({ top: top(scenes[to]), behavior: reduced ? 'auto' : 'smooth' });
+      window.scrollTo({ top: s[to].y, behavior: reduced ? 'auto' : 'smooth' });
     });
 
     if (!('onscrollend' in window)) return;      // without the event the page simply scrolls as any page does
@@ -634,40 +705,40 @@
       rest = y;
       if (sizing) return;
       held = at(y);
-      if (held >= 0 || y === from || Date.now() < busy || document.fullscreenElement) return;
+      if (held || y === from || Date.now() < busy || document.fullscreenElement) return;
       if (window.innerWidth < 981 || window.innerHeight < 600) return;      // one column, or a window too low for whole scenes
-      scenes.forEach(function (sc) {
-        var T = top(sc), gap = (T - y) * way, lim;      // gap > 0: the scene is still ahead; gap < 0: the scroll has passed its top
+      stops().forEach(function (st) {
+        var T = st.y, gap = (T - y) * way, lim;      // gap > 0: the stop is still ahead; gap < 0: the scroll has passed it
         if (gap > 0) lim = 0.3 * R;                                           // stopped short of it: go on
-        else if (way > 0 && sc.offsetHeight > R + 2) lim = 0;                 // a scene taller than the window: its lower part stays in reach
+        else if (way > 0 && st.tall) lim = 0;                                 // the top of a scene taller than the window: its lower part stays in reach
         else lim = (T - from) * way >= 0.3 * R ? 0.25 * R : 32;               // came from afar and ran past it: come back; only just left it: stay
         if (Math.abs(gap) <= lim && (to === null || Math.abs(T - y) < Math.abs(to - y))) to = T;
       });
       if (to !== null) window.scrollTo({ top: to, behavior: reduced ? 'auto' : 'smooth' });
     });
-    // a window that changes size (F11, another screen, a video leaving the full screen) stays on its scene
+    // a window that changes size (F11, another screen, a video leaving the full screen) stays on its stop
     window.addEventListener('resize', function () {
-      if (held < 0 || sizing || document.fullscreenElement) return;
-      var k = held;
+      if (!held || sizing || document.fullscreenElement) return;
+      var st = held;
       sizing = true;
       requestAnimationFrame(function () {
-        window.scrollTo({ top: top(scenes[k]), behavior: 'instant' });
-        rest = window.scrollY; held = k; sizing = false;
+        window.scrollTo({ top: place(st), behavior: 'instant' });
+        rest = window.scrollY; held = at(rest) || st; sizing = false;
       });
     });
     // a video that leaves the full screen: the browser puts the page back where it was, give or take a pixel or two
     // (while the page has no scroll bar it is a little wider, and pictures in view a little larger, so what is in view
-    // shifts when the bar returns). The page goes back onto the scene it rested on when the video went to full screen.
-    var onFull = -1;
+    // shifts when the bar returns). The page goes back onto the stop it rested on when the video went to full screen.
+    var onFull = null;
     document.addEventListener('fullscreenchange', function () {
       if (document.fullscreenElement) { onFull = held; return; }
-      var k = onFull;
-      onFull = -1;
-      if (k < 0 || sizing) return;
+      var st = onFull;
+      onFull = null;
+      if (!st || sizing) return;
       sizing = true;
       requestAnimationFrame(function () {
-        window.scrollTo({ top: top(scenes[k]), behavior: 'instant' });
-        rest = window.scrollY; held = k; sizing = false;
+        window.scrollTo({ top: place(st), behavior: 'instant' });
+        rest = window.scrollY; held = at(rest) || st; sizing = false;
       });
     });
   }
@@ -740,9 +811,9 @@
     return api;
   }
 
-  /* ------------------------------------------------------------------ the designs of the machine-learning scene
+  /* ------------------------------------------------------------------ the designs of the design optimization scene
      Two pictures per design, the fitted mesh and the cut-cell grid, shown one design after the other, up and back, while
-     the scene is on the screen; a dot shows the design and is a button, and the round button stops and starts. The
+     the scene is on the screen; the slider selects a design and the round button stops and starts playback. The
      pictures of the other designs are loaded when the scene comes near; where less motion is asked for, nothing moves by
      itself. */
   function designs() {
@@ -750,7 +821,7 @@
     if (!fig) return null;
     var heights = fig.dataset.heights.split(' ').map(Number);
     var panes = Array.prototype.slice.call(fig.querySelectorAll('.mld-pic'));
-    var dots = Array.prototype.slice.call(fig.querySelectorAll('.mld-dots button'));
+    var slider = fig.querySelector('.mld-position');
     var label = fig.querySelector('.mld-at b'), btn = fig.querySelector('.mld-play');
     var at = heights.indexOf(48), dir = 1, timer = null, loaded = false, visible = false, wanted = !reduced;
     function tag(v) { return v.toFixed(1).replace('.', '_'); }
@@ -773,8 +844,9 @@
       panes.forEach(function (pane) {
         Array.prototype.forEach.call(pane.children, function (img, k) { img.className = k === i ? 'is-on' : ''; });
       });
-      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === i); d.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
       label.textContent = heights[i].toFixed(1);
+      slider.value = i;
+      slider.setAttribute('aria-valuetext', label.textContent + ' mm');
     }
     function step() {
       if (at + dir < 0 || at + dir >= heights.length) dir = -dir;
@@ -788,8 +860,9 @@
       btn.setAttribute('aria-label', wanted ? 'Pause' : 'Play');
     }
     btn.addEventListener('click', function () { load(); wanted = !wanted; run(); });
-    dots.forEach(function (d, k) {
-      d.addEventListener('click', function () { load(); wanted = false; run(); show(k); });
+    slider.max = heights.length - 1;
+    slider.addEventListener('input', function () {
+      load(); wanted = false; run(); show(slider.valueAsNumber);
     });
     if (window.IntersectionObserver) {
       new IntersectionObserver(function (entries) {
@@ -804,7 +877,7 @@
   }
 
   /* ------------------------------------------------------------------ the stage summaries
-     Each PDF is shown by the browser's own viewer, in a frame that is made when its block comes near the screen; a
+     The Stage 3 summary uses the local reader. Other PDFs use the browser's viewer in a frame that is made when its block comes near the screen; a
      line of the outline beside it opens its page there. Where a browser shows no PDF inside a page (most phones), no
      frame is made: the box and the lines of the outline then open the file itself, in a new tab. */
   /* On the copy that goes online (build/seal.py) a summary is stored encrypted: the box then names it in data-sealed, and
@@ -840,12 +913,18 @@
     var viewer = !(navigator.pdfViewerEnabled === false || small);
     boxes.forEach(function (box, k) {
       if (!box.dataset.file) return;                                  // a paper online only at its journal: the card stays
-      if (!box.dataset.sealed) { if (viewer) frameBox(box, k); return; }
+      var stage3 = box.dataset.file.endsWith('/stage3_summary.pdf');
+      function display() {
+        if (!stage3) { if (viewer) frameBox(box, k); return; }
+        import('./stage3-reader.js').then(function (reader) { return reader.mount(box); })
+          .catch(function () { if (viewer) frameBox(box, k); });
+      }
+      if (!box.dataset.sealed) { display(); return; }
       box.classList.add('is-sealed');
       unseal(box.dataset.sealed).then(function (url) {
         swapFile(box, url);
         box.classList.remove('is-sealed');
-        if (viewer) frameBox(box, k);
+        display();
       }, function () { box.classList.add('is-locked'); });
     });
     return boxes;
@@ -887,6 +966,6 @@
   }
 
   window.Site = { Chart: Chart, Player: Player, StepBar: StepBar, Seg: Seg, sections: sections, videos: videos, clips: clips, keys: keys,
-    lens: lens, docs: docs, designs: designs,
+    lens: lens, docs: docs, designs: designs, flips: flips,
     thousands: thousands, short: short, at: at };
 })();
