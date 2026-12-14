@@ -63,6 +63,9 @@ section.scene.study, section.scene.plan {
   .proposal .say .research-topic { font-size:.81em; }
 }
 /* Published experiments beside the proposed comparisons. */
+@media(min-width:981px) {
+  :is(#lattice,#soft) > .wrap { --say:36.5%; }
+}
 #lattice .say h2, #soft .say h2 { font-size:min(var(--big),9.42cqw); margin-bottom:.4em; }
 :is(#pores,#lattice,#soft) .say .research-topic { margin-bottom:.56em; }
 :is(#pores,#lattice,#soft) .say .lead { font-size:1.12em; line-height:1.29; }
@@ -95,9 +98,9 @@ section.scene.study, section.scene.plan {
   font:normal 28px/1 sans-serif; cursor:pointer; }
 :is(#pore-gallery,#ar-photo-view) footer { margin-top:.8em; padding:0; border:0; font-size:max(13px,.74em); color:#475568; text-align:center; }
 :is(#pore-gallery,#ar-photo-view) footer a { text-underline-offset:.14em; }
-.lab-lattices { display:grid; grid-template-columns:1fr 1.005fr 1fr 1.126fr; gap:4px; align-items:center; }
+.lab-lattices { display:grid; grid-template-columns:1.005fr 1fr 1.126fr; gap:6px; align-items:center; }
 .lab-lattices img { display:block; width:100%; height:auto; border-radius:3px; }
-.lab-film { position:relative; width:min(79%,45vh); line-height:0; }
+.lab-film { position:relative; width:100%; line-height:0; }
 .lab-film video { display:block; width:100%; height:auto; border-radius:4px; background:#eee; }
 .lab-film button { position:absolute; inset:0; width:100%; height:100%; border:none; padding:0; background:none; cursor:pointer; }
 .lab-film button::before { content:""; position:absolute; width:28px; height:28px; left:8px; bottom:8px; border-radius:50%; background:#111a; }
@@ -106,7 +109,7 @@ section.scene.study, section.scene.plan {
 .lab-film button.is-playing:not(:focus-visible):not(:hover) { opacity:0; }
 @media(max-width:980px) {
   .lab-reference { max-width:480px; }
-  .lab-film { width:min(85%,365px); }
+  :is(#lattice,#soft) .lab-reference { max-width:none; }
 }
 
 .study .soft-views { width:min(100%,calc((var(--mh) - 1.4em) * 1.593)); }
