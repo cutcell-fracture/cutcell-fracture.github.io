@@ -130,8 +130,7 @@ body.hub { --mh: max(300px, calc(100vh - var(--bar) - 11.5rem)); }
 /* A full-width abstract, then the adaptive grid and three pairs of examples. The still and the playing
    video share the same crop so the panel does not move when playback starts. */
 .cv-advs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.05rem; }
-.cv-main { grid-column: 1 / -1; width: min(100%, 38rem); justify-self: center; margin: 0; }
-.cv-main figcaption { margin-top: .4rem; text-align: center; color: var(--muted); font-size: .82rem; line-height: 1.3; }
+.cv-main { grid-column: 1 / -1; width: min(100%, 38rem); justify-self: center; }
 .cover h2.cv-title { margin: 0 0 .5rem; font-size: 1.2rem; line-height: 1.25; text-align: center; letter-spacing: -.01em; }
 .cv-title span { color: var(--run); white-space: nowrap; }
 .cv-box { display: flex; flex-direction: column; gap: .6rem; min-width: 0; padding: .85rem .95rem .95rem;
@@ -151,9 +150,14 @@ body.hub { --mh: max(300px, calc(100vh - var(--bar) - 11.5rem)); }
   width: calc(100% * var(--vw) / var(--w)); height: calc(100% * var(--vh) / var(--h)); opacity: 0; transition: opacity .3s; }
 .cv-clip .crop video.on { opacity: 1; }
 /* Upper-left labels on the six overview examples. */
-.cv-tag { position: absolute; left: .3rem; top: .3rem; z-index: 1; padding: .08rem .36rem; border-radius: 3px;
-  background: rgba(255, 255, 255, .94); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07); font-size: 1rem; line-height: 1.25;
+.cv-tag { position: absolute; left: .3rem; top: .3rem; z-index: 1; font-size: 1rem; line-height: 1.25;
   font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none; }
+.cv-tag:not(.cv-pair), .cv-pair > span { padding: .08em .36em; border-radius: 3px;
+  background: rgba(255, 255, 255, .94); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07); }
+.cv-box .crop { container-type: inline-size; }
+.cv-pair { display: inline-flex; align-items: center; gap: .3em; font-size: min(.9rem, 6.1cqw); }
+.cv-pair > span { box-shadow: 0 0 0 1px rgba(0, 0, 0, .2); }
+.cv-pair > b { font: 700 1.55em/.85 Arial, sans-serif; color: #fff; -webkit-text-stroke: 2px #171b21; paint-order: stroke fill; }
 .cv-nn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .cv-flip, .cv-flip img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .cv-flip img { object-fit: contain; visibility: hidden; }
@@ -171,8 +175,8 @@ body.hub { --mh: max(300px, calc(100vh - var(--bar) - 11.5rem)); }
   .cover .tp-abs { font-size: clamp(1rem, min(1.36vw, 2.35vh), 1.23rem); line-height: 1.42; }
   .cv-advs { container: cvrow / size; display: flex; justify-content: center; align-items: center; gap: 1rem;
     --stack: min(100cqh - 3.05rem - 2px, (100cqw - 6rem - 6px) / 4.12); }
-  /* Reserve space for the title and note around the 2.2:1 video. */
-  .cv-main { flex: 1; min-width: 0; max-width: calc(2.2 * (100cqh - 3.5rem)); }
+  /* Reserve space for the title above the 2.2:1 video. */
+  .cv-main { flex: 1; min-width: 0; max-width: calc(2.2 * (100cqh - 2rem)); }
   .cv-box { flex: none; min-width: min-content; gap: .4rem; padding: .45rem .5rem; }
   .cover h2.cv-head { margin: 0; font-size: min(1.08rem, 1.16vw); white-space: nowrap; }
   .cv-box .pic { display: block; aspect-ratio: auto; }
