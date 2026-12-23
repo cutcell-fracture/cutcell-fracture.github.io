@@ -175,8 +175,8 @@ body.hub { --mh: max(300px, calc(100vh - var(--bar) - 11.5rem)); }
   .cover .tp-abs { font-size: clamp(1rem, min(1.36vw, 2.35vh), 1.23rem); line-height: 1.42; }
   .cv-advs { container: cvrow / size; display: flex; justify-content: center; align-items: center; gap: 1rem;
     --stack: min(100cqh - 3.05rem - 2px, (100cqw - 6rem - 6px) / 4.12); }
-  /* Reserve space for the title above the 2.2:1 video. */
-  .cv-main { flex: 1; min-width: 0; max-width: calc(2.2 * (100cqh - 2rem)); }
+  /* Fit the crop below its title, using the same aspect ratio as the picture. */
+  .cv-main { flex: 1; min-width: 0; max-width: calc(var(--car) * (100cqh - 2rem)); }
   .cv-box { flex: none; min-width: min-content; gap: .4rem; padding: .45rem .5rem; }
   .cover h2.cv-head { margin: 0; font-size: min(1.08rem, 1.16vw); white-space: nowrap; }
   .cv-box .pic { display: block; aspect-ratio: auto; }
